@@ -5,6 +5,9 @@ import { createBackground } from './Entities/Background';
 import { createVoltMeter } from './Entities/VoltMeter';
 import { createTargetZone } from './Entities/TargetZone';
 import { createNeedle } from './Entities/Needle';
+import { createResultGauge } from './Entities/ResultGauge';
+import { GaugeFeedbackComponent } from '@game-core/components/GaugeFeedbackComponent';
+import { Entity } from '@game-core/core/Entity';
 
 
 export class MainScene implements Scene {
@@ -13,6 +16,10 @@ export class MainScene implements Scene {
 		const voltMeter = await createVoltMeter(game);
 		const targetZone = await createTargetZone(game);
 		const needle = await createNeedle(game);
+		const leftGauge = await createResultGauge(game, "LeftGauge", 0xFF0000,
+			{ x: 550, y: 450 }); // Red
+		const rightGauge = await createResultGauge(game, "RightGauge", 0x00FF00,
+			{ x: 1350, y: 450 }); // Green
 
 		// Parenting
 		voltMeter.container.addChild(targetZone.container);
@@ -20,8 +27,22 @@ export class MainScene implements Scene {
 
 		// Add to Game System
 		game.addEntity(voltMeter); // Parent added to stage
+		game.addEntity(leftGauge);
+		game.addEntity(rightGauge);
+
 		game.registerEntity(targetZone); // Child logic update
 		game.registerEntity(needle); // Child logic update
+
+		// Logic Entity
+		const logicEntity = new Entity("GameLogic");
+		const feedback = new GaugeFeedbackComponent(
+			needle,
+			targetZone,
+			rightGauge, // Success (Green)
+			leftGauge   // Fail (Red)
+		);
+		logicEntity.addComponent(feedback);
+		game.addEntity(logicEntity);
 	}
 
 	exit(game: Game): void {

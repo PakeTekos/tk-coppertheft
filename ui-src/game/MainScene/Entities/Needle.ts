@@ -25,8 +25,8 @@ export async function createNeedle(game: Game): Promise<Entity> {
 
 	// Gauge Behavior
 	const gaugeBehavior = new GaugeBehaviorComponent(
-		-65 * (Math.PI / 180),
-		65 * (Math.PI / 180),
+		-80 * (Math.PI / 180),
+		80 * (Math.PI / 180),
 		0.5,
 		0.5
 	);
@@ -43,7 +43,7 @@ export async function createNeedle(game: Game): Promise<Entity> {
 	needleEntity.addComponent(inputControl);
 
 	needleEntity.setPosition(7, 100);
-	needleEntity.setSize(150, 400);
+	needleEntity.setSize(100, 400);
 
 	// Return
 	return needleEntity;

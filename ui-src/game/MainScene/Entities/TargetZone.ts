@@ -2,16 +2,16 @@ import { Game } from '@game-core/core/Game';
 import { Graphics } from 'pixi.js';
 import { Entity } from '@game-core/core/Entity';
 import { Scaler } from '@game-core/utils/Scaler';
+import { ZoneComponent } from '@game-core/components/ZoneComponent';
 
 export async function createTargetZone(game: Game): Promise<Entity> {
 	const zoneEntity = new Entity("TargetZone");
 	const graphics = new Graphics();
 
 	// Draw the zone
-	// Configuration for the "Win" zone
-	const needleMin = -65 * (Math.PI / 180);
-	const needleMax = 65 * (Math.PI / 180);
-	const zoneWidth = 30 * (Math.PI / 180); // 30 degrees width
+	const needleMin = -75 * (Math.PI / 180);
+	const needleMax = 75 * (Math.PI / 180);
+	const zoneWidth = 20 * (Math.PI / 180); // 30 degrees width
 
 	// Randomize position
 	const maxStart = needleMax - zoneWidth;
@@ -19,12 +19,11 @@ export async function createTargetZone(game: Game): Promise<Entity> {
 	const startAngle = Math.random() * (maxStart - minStart) + minStart;
 	const endAngle = startAngle + zoneWidth;
 
-	// Pivot relative to Background Center (Visual Center)
-	// Needle is at (7, 100). Background Center is (0, 0 local to VoltMeter -> -7, -100 local to Needle).
 	const cx = -7;
 	const cy = -100;
 
-	const bgRadius = Scaler.best(450);
+	const bgRadius = Scaler.best(460);
+
 	const solveRadius = (angle: number): number => {
 		const cost = Math.cos(angle);
 		const sint = Math.sin(angle);
@@ -39,7 +38,7 @@ export async function createTargetZone(game: Game): Promise<Entity> {
 
 	const draw = () => {
 		graphics.clear();
-		graphics.moveTo(0, 0); // Start at pivot
+		graphics.moveTo(0, 0);
 
 		// Loop from start to end angle
 		const step = 2 * (Math.PI / 180);
@@ -63,6 +62,10 @@ export async function createTargetZone(game: Game): Promise<Entity> {
 	// Local Transforms
 	zoneEntity.setPosition(7, 100);
 	draw();
+
+	// Add Zone Component
+	const zoneComponent = new ZoneComponent(startAngle, endAngle);
+	zoneEntity.addComponent(zoneComponent);
 
 	// Return
 	return zoneEntity;
