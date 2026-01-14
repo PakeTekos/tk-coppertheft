@@ -5,8 +5,6 @@ import { Entity } from '@game-core/core/Entity';
 
 // Components
 import { SpriteComponent } from '@game-core/components/SpriteComponent';
-import { AutoResizeComponent } from '@game-core/components/AutoResizeComponent';
-import { AutoPositionComponent } from '@game-core/components/AutoPositionComponent';
 import { GaugeBehaviorComponent } from '@game-core/components/GaugeBehaviorComponent';
 import { KeyControlComponent } from '@game-core/components/KeyControlComponent';
 
@@ -17,38 +15,13 @@ import { Scaler } from '@game-core/utils/Scaler';
 import needle from '@coppertheft/assets/img/needle.png';
 
 
-export async function createNeedle(game: Game) {
+export async function createNeedle(game: Game): Promise<Entity> {
 	const needleTexture = await Assets.load(needle);
 
 	// Create Needle
 	const needleEntity = new Entity("Needle");
 	const needleSprite = new SpriteComponent(needleTexture);
 	needleSprite.sprite.anchor.set(0.5, 0.9);
-
-
-	const setSize = () => {
-		needleEntity.setSize(
-			Scaler.best(100),
-			Scaler.best(230)
-		);
-	}
-
-	const setPos = () => {
-		needleEntity.setPosition(
-			Scaler.x(967),
-			Scaler.y(600)
-		);
-	}
-
-	// Auto-Resize logic
-	const autoResize = new AutoResizeComponent((entity: Entity, width: number, height: number) => {
-		setSize();
-	});
-
-	// Auto-Position logic
-	const autoPosition = new AutoPositionComponent((entity: Entity, width: number, height: number) => {
-		setPos();
-	});
 
 	// Gauge Behavior
 	const gaugeBehavior = new GaugeBehaviorComponent(
@@ -60,8 +33,7 @@ export async function createNeedle(game: Game) {
 
 	// Setup Components
 	needleEntity.addComponent(needleSprite);
-	needleEntity.addComponent(autoResize);
-	needleEntity.addComponent(autoPosition);
+	// Removed AutoResize/AutoPosition
 	needleEntity.addComponent(gaugeBehavior);
 
 	// Input Control
@@ -70,11 +42,9 @@ export async function createNeedle(game: Game) {
 	});
 	needleEntity.addComponent(inputControl);
 
+	needleEntity.setPosition(7, 100);
+	needleEntity.setSize(150, 400);
 
-	// Initial Setup
-	setPos();
-	setSize();
-
-	// Add to game
-	game.addEntity(needleEntity);
+	// Return
+	return needleEntity;
 }

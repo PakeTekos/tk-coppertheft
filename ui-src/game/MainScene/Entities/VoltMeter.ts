@@ -7,7 +7,7 @@ import { AutoPositionComponent } from '@game-core/components/AutoPositionCompone
 import { Scaler } from '@game-core/utils/Scaler';
 import voltMeter from '@coppertheft/assets/img/voltmeter_bg.png';
 
-export async function createVoltMeter(game: Game) {
+export async function createVoltMeter(game: Game): Promise<Entity> {
 	const meterTexture = await Assets.load(voltMeter);
 
 	// Create Volt Meter
@@ -47,6 +47,6 @@ export async function createVoltMeter(game: Game) {
 	setPos();
 	setSize();
 
-	// Add to game
-	game.addEntity(meter);
+	// Return entity for composition
+	return meter;
 }
