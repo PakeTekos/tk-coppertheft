@@ -1,5 +1,16 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 
+local isOpen = false
+
+local function toggleInterface()
+	isOpen = not isOpen
+	SetNuiFocus(isOpen, isOpen)
+	SendNUIMessage({
+		app = GetCurrentResourceName(),
+		action = isOpen and "open" or "close",
+	})
+end
+
 CreateThread(function()
 	exports['qb-target']:AddTargetModel(Config.CopperProps, {
 		options = {
@@ -45,3 +56,11 @@ RegisterNetEvent('tk-coppertheft:client:stealCopper', function(data)
 		QBCore.Functions.Notify("Cancelled", "error")
 	end)
 end)
+
+-------------
+--- DEBUG ---
+-------------
+
+RegisterCommand('coppertheft', function()
+	toggleInterface()
+end, false)

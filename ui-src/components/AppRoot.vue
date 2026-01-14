@@ -1,6 +1,7 @@
 <script setup>
-import { useNUI } from '@gangactivities/composables/useNUI'
-import { getResourceName } from '@gangactivities/utils/fivem'
+import { useNUI } from '@coppertheft/composables/useNUI'
+import { getResourceName } from '@coppertheft/utils/fivem'
+import Game from './Game.vue'
 
 const { handleMessage, isVisible } = useNUI()
 
@@ -22,5 +23,22 @@ onUnmounted(() => {
 </script>
 
 <template>
-	<div v-if="isVisible">Hello World</div>
+	<div v-if="isVisible" class="wrapper">
+		<div class="container">
+			<Game />
+		</div>
+	</div>
 </template>
+
+<style scoped>
+.wrapper {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+</style>
