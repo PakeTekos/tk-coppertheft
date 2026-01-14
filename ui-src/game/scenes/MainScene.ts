@@ -1,17 +1,15 @@
 import { Assets } from 'pixi.js';
-import { Game } from '../core/Game';
-import { Scene } from '../core/Scene';
-import { Entity } from '../core/Entity';
-import { SpriteComponent } from '../components/SpriteComponent';
-import { AutoResizeComponent } from '../components/AutoResizeComponent';
-import { AutoPositionComponent } from '../components/AutoPositionComponent';
+import { Game } from '@game-core/core/Game';
+import { Scene } from '@game-core/core/Scene';
+import { Entity } from '@game-core/core/Entity';
+import { SpriteComponent } from '@game-core/components/SpriteComponent';
+import { AutoResizeComponent } from '@game-core/components/AutoResizeComponent';
+import { AutoPositionComponent } from '@game-core/components/AutoPositionComponent';
 import boxBg from '@coppertheft/assets/img/box_bg.png';
 
 export class MainScene implements Scene {
 	async enter(game: Game): Promise<void> {
 		await this.createBackground(game);
-		// await this.createPlayer(game);
-		// await this.createUI(game);
 	}
 
 	private async createBackground(game: Game) {
@@ -22,16 +20,28 @@ export class MainScene implements Scene {
 		const background = new Entity("Background");
 		const bgSprite = new SpriteComponent(bgTexture);
 
+		const setSize = () => {
+			background.setSize(
+				game.app.screen.width / 1.5,
+				game.app.screen.height / 1.5
+			);
+		}
+
+		const setPos = () => {
+			background.setPosition(
+				game.app.screen.width / 2,
+				game.app.screen.height / 2
+			);
+		}
+
 		// Auto-Resize logic
 		const autoResize = new AutoResizeComponent((entity: Entity, width: number, height: number) => {
-			entity.container.width = width / 2;
-			entity.container.height = height / 2;
+			setSize();
 		});
 
 		// Auto-Position logic
 		const autoPosition = new AutoPositionComponent((entity: Entity, width: number, height: number) => {
-			entity.container.x = width / 2;
-			entity.container.y = height / 2;
+			setPos();
 		});
 
 		// Setup Components
@@ -40,15 +50,8 @@ export class MainScene implements Scene {
 		background.addComponent(autoPosition);
 
 		// Initial Setup
-		background.setPosition(
-			game.app.screen.width / 2,
-			game.app.screen.height / 2
-		);
-
-		background.setSize(
-			game.app.screen.width / 2,
-			game.app.screen.height / 2
-		);
+		setPos();
+		setSize();
 
 		// Add to game
 		game.addEntity(background);

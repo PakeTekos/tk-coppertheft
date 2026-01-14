@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { Game } from '../game/core/Game';
+import { Game } from '@game-core/core/Game';
 import { MainScene } from '../game/scenes/MainScene';
 
 export const useGame = () => {
