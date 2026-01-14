@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { Game } from '@game-core/core/Game';
-import { MainScene } from '../game/scenes/MainScene';
+import { MainScene } from '../game/MainScene/Scene';
 
 export const useGame = () => {
 	const canvasContainer = ref<HTMLElement | null>(null);
