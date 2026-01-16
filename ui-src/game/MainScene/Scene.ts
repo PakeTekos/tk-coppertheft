@@ -22,15 +22,15 @@ export class MainScene implements Scene {
 			{ x: 1350, y: 450 }); // Green
 
 		// Parenting
-		voltMeter.container.addChild(targetZone.container);
+		// voltMeter.container.addChild(targetZone.container);
 		voltMeter.container.addChild(needle.container);
 
 		// Add to Game System
 		game.addEntity(voltMeter); // Parent added to stage
-		game.addEntity(leftGauge);
-		game.addEntity(rightGauge);
+		// game.addEntity(leftGauge);
+		// game.addEntity(rightGauge);
 
-		game.registerEntity(targetZone); // Child logic update
+		// game.registerEntity(targetZone); // Child logic update
 		game.registerEntity(needle); // Child logic update
 
 		// Logic Entity

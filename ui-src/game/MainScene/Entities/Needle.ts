@@ -43,7 +43,9 @@ export async function createNeedle(game: Game): Promise<Entity> {
 	needleEntity.addComponent(inputControl);
 
 	needleEntity.setPosition(7, 100);
-	needleEntity.setSize(100, 400);
+	const ratio = needleTexture.width / needleTexture.height;
+	const desiredWidth = 100;
+	needleEntity.setSize(desiredWidth, desiredWidth / ratio);
 
 	// Return
 	return needleEntity;

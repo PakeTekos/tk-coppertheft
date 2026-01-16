@@ -1,7 +1,6 @@
 import { Game } from '@game-core/core/Game';
 import { Graphics } from 'pixi.js';
 import { Entity } from '@game-core/core/Entity';
-import { Scaler } from '@game-core/utils/Scaler';
 import { ZoneComponent } from '@game-core/components/ZoneComponent';
 
 export async function createTargetZone(game: Game): Promise<Entity> {
@@ -22,7 +21,7 @@ export async function createTargetZone(game: Game): Promise<Entity> {
 	const cx = -7;
 	const cy = -100;
 
-	const bgRadius = Scaler.best(460);
+	const bgRadius = 460;
 
 	const solveRadius = (angle: number): number => {
 		const cost = Math.cos(angle);
