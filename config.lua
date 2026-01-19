@@ -14,5 +14,13 @@ Config = {
 	CopperAnimation = {
 		dict = 'anim@amb@clubhouse@tutorial@bkr_tut_ig3@',
 		clip = 'machinic_loop_mechandplayer'
-	}
+	},
+
+	Cooldown = 10000, -- 10 seconds
+
+	CopperDropRate = { item = "copper", min = 1, max = 3 },
+
+	AlertChance = 25, -- 25% chance to alert police
+
+	HarvestItem = "wire_cutter"
 }

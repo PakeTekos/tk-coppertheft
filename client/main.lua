@@ -1,14 +1,21 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 
-local isOpen = false
+local lastSteal = Config.Cooldown
+local isStealing = false
+local alreadySteledEntities = {}
 
-local function toggleInterface()
-	isOpen = not isOpen
-	SetNuiFocus(isOpen, isOpen)
-	SendNUIMessage({
-		app = GetCurrentResourceName(),
-		action = isOpen and "open" or "close",
-	})
+local function canSteal(entity)
+	local coords = GetEntityCoords(entity)
+	if alreadySteledEntities[tostring(coords)] then
+		return false
+	end
+	if isStealing then
+		return false
+	end
+	if GetGameTimer() - lastSteal < Config.Cooldown then
+		return false
+	end
+	return true
 end
 
 CreateThread(function()
@@ -19,7 +26,8 @@ CreateThread(function()
 				event = "tk-coppertheft:client:stealCopper",
 				icon = "fas fa-bolt",
 				label = "Steal Copper",
-				item = "wire_cutter",
+				item = Config.HarvestItem,
+				canInteract = canSteal,
 			},
 		},
 		distance = 2.5,
@@ -42,6 +50,8 @@ RegisterNetEvent('tk-coppertheft:client:stealCopper', function(data)
 	-- Play Animation
 	TaskPlayAnim(ped, dict, clip, 8.0, 8.0, -1, 1, 0, false, false, false)
 
+	isStealing = true
+
 	-- Progress Bar
 	QBCore.Functions.Progressbar("steal_copper", "Stealing Copper...", 5000, false, true, {
 		disableMovement = true,
@@ -49,17 +59,40 @@ RegisterNetEvent('tk-coppertheft:client:stealCopper', function(data)
 		disableMouse = false,
 		disableCombat = true,
 	}, {}, {}, {}, function() -- Done
+		isStealing = false
 		ClearPedTasks(ped)
-		QBCore.Functions.Notify("Copper stolen!", "success")
+		if not DoesEntityExist(data.entity) then return end
+		QBCore.Functions.TriggerCallback('tk-coppertheft:server:canSteal', function(result)
+			if result then
+				if alreadySteledEntities[tostring(GetEntityCoords(data.entity))] then return end
+				alreadySteledEntities[tostring(GetEntityCoords(data.entity))] = true
+				TriggerServerEvent("tk-coppertheft:server:stealCopper", {
+					coords = GetEntityCoords(data.entity),
+					model = GetEntityModel(data.entity)
+				})
+				lastSteal = GetGameTimer()
+			end
+		end)
 	end, function() -- Cancel
+		isStealing = false
 		ClearPedTasks(ped)
-		QBCore.Functions.Notify("Cancelled", "error")
 	end)
 end)
 
 -------------
 --- DEBUG ---
 -------------
+
+local isOpen = false
+
+local function toggleInterface()
+	isOpen = not isOpen
+	SetNuiFocus(isOpen, isOpen)
+	SendNUIMessage({
+		app = GetCurrentResourceName(),
+		action = isOpen and "open" or "close",
+	})
+end
 
 RegisterCommand('coppertheft', function()
 	toggleInterface()
