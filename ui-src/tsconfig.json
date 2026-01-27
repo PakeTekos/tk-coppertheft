@@ -9,9 +9,6 @@
       "@coppertheft/*": [
         "./*"
       ],
-      "@game-core/*": [
-        "../../../../../tk-ui/app/game-core/*"
-      ],
       "*": [
         "../../../../../tk-ui/node_modules/*"
       ]
