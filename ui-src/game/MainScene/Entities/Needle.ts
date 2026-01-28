@@ -8,9 +8,6 @@ import { SpriteComponent } from '@engine/components/SpriteComponent';
 import { GaugeBehaviorComponent } from '@engine/components/GaugeBehaviorComponent';
 import { KeyControlComponent } from '@engine/components/KeyControlComponent';
 
-// Utils
-import { Scaler } from '@engine/utils/Scaler';
-
 // Assets
 import needle from '@coppertheft/assets/img/needle.png';
 
@@ -21,7 +18,8 @@ export async function createNeedle(game: Game): Promise<Entity> {
 	// Create Needle
 	const needleEntity = new Entity("Needle");
 	const needleSprite = new SpriteComponent(needleTexture);
-	needleSprite.sprite.anchor.set(0.5, 0.9);
+	needleSprite.anchorX = 0.5;
+	needleSprite.anchorY = 0.9;
 
 	// Gauge Behavior
 	const gaugeBehavior = new GaugeBehaviorComponent(

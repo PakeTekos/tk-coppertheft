@@ -9,9 +9,28 @@ import { createResultGauge } from './Entities/ResultGauge';
 import { GaugeFeedbackComponent } from '@engine/components/GaugeFeedbackComponent';
 import { Entity } from '@engine/core/Entity';
 
+// Systems
+import { GaugeRenderSystem } from '@engine/systems/GaugeRenderSystem';
+import { GaugeBehaviorSystem } from '@engine/systems/GaugeBehaviorSystem';
+import { GaugeFeedbackSystem } from '@engine/systems/GaugeFeedbackSystem';
+import { SpriteSystem } from '@engine/systems/SpriteSystem';
+import { ControlSystem } from '@engine/systems/ControlSystem';
+import { TextSystem } from '@engine/systems/TextSystem';
+
 
 export class MainScene implements Scene {
 	async enter(game: Game): Promise<void> {
+		// Register Systems
+		// Order matters: Input -> Logic -> Render
+		game.addSystem(new ControlSystem(20));
+		game.addSystem(new GaugeBehaviorSystem(10));
+		game.addSystem(new GaugeFeedbackSystem(10));
+
+		// Render Systems
+		game.addSystem(new GaugeRenderSystem(-10));
+		game.addSystem(new SpriteSystem(-10));
+		game.addSystem(new TextSystem(-10));
+
 		await createBackground(game);
 		const voltMeter = await createVoltMeter(game);
 		const targetZone = await createTargetZone(game);
