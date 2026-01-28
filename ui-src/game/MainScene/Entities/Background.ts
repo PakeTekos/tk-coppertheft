@@ -1,27 +1,20 @@
-import { Game } from '@engine/core/Game';
-import { Assets } from 'pixi.js';
-import { Entity } from '@engine/core/Entity';
-import { SpriteComponent } from '@engine/components/SpriteComponent';
-import boxBg from '@coppertheft/assets/img/box_bg.png';
+import { Sprite, Assets, Texture } from "pixi.js";
+import { Entity } from "@engine/core/Entity";
+import { Game } from "@engine/core/Game";
+import { TransformComponent } from "@engine/components/TransformComponent";
+import { GraphicsComponent } from "@engine/components/GraphicsComponent";
+import box_bg from "../../../assets/img/box_bg.png"
 
 export async function createBackground(game: Game) {
 	// Load specific assets for this scene
-	const bgTexture = await Assets.load(boxBg);
+	const texture = await Assets.load(box_bg);
 
+	const sprite = Sprite.from(texture);
+	sprite.anchor.set(0.5)
 	// Create Background
-	const background = new Entity("Background");
-	const bgSprite = new SpriteComponent(bgTexture);
+	const backgroundEntity = new Entity("Background");
+	backgroundEntity.addComponent(new TransformComponent(1920 / 2, 1080 / 2));
+	backgroundEntity.addComponent(new GraphicsComponent(sprite));
 
-	background.setPosition(960, 540);
-	background.setSize(1280, 1000);
-
-	// Setup Components
-	background.addComponent(bgSprite);
-
-	// Initial Setup
-	// setPos(); - removed
-	// setSize(); - removed
-
-	// Add to game
-	game.addEntity(background);
+	game.addEntity(backgroundEntity);
 }

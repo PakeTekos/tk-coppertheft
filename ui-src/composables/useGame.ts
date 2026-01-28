@@ -16,7 +16,6 @@ export const useGame = () => {
 		try {
 			currentScene = new MainScene();
 			await currentScene.enter(game);
-
 		} catch (e) {
 			console.error("Failed to initialize game assets:", e);
 		}
