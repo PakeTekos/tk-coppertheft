@@ -1,7 +1,7 @@
-import { Game } from '@game-core/core/Game';
+import { Game } from '@engine/core/Game';
 import { Graphics } from 'pixi.js';
-import { Entity } from '@game-core/core/Entity';
-import { ZoneComponent } from '@game-core/components/ZoneComponent';
+import { Entity } from '@engine/core/Entity';
+import { ZoneComponent } from '@engine/components/ZoneComponent';
 
 export async function createTargetZone(game: Game): Promise<Entity> {
 	const zoneEntity = new Entity("TargetZone");

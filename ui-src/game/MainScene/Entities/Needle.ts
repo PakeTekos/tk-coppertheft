@@ -1,15 +1,15 @@
 // Core
-import { Game } from '@game-core/core/Game';
+import { Game } from '@engine/core/Game';
 import { Assets } from 'pixi.js';
-import { Entity } from '@game-core/core/Entity';
+import { Entity } from '@engine/core/Entity';
 
 // Components
-import { SpriteComponent } from '@game-core/components/SpriteComponent';
-import { GaugeBehaviorComponent } from '@game-core/components/GaugeBehaviorComponent';
-import { KeyControlComponent } from '@game-core/components/KeyControlComponent';
+import { SpriteComponent } from '@engine/components/SpriteComponent';
+import { GaugeBehaviorComponent } from '@engine/components/GaugeBehaviorComponent';
+import { KeyControlComponent } from '@engine/components/KeyControlComponent';
 
 // Utils
-import { Scaler } from '@game-core/utils/Scaler';
+import { Scaler } from '@engine/utils/Scaler';
 
 // Assets
 import needle from '@coppertheft/assets/img/needle.png';

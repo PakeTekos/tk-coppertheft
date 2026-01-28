@@ -1,8 +1,8 @@
-import { Game } from '@game-core/core/Game';
-import { Entity } from '@game-core/core/Entity';
+import { Game } from '@engine/core/Game';
+import { Entity } from '@engine/core/Entity';
 import { Graphics } from 'pixi.js';
-import { GaugeFillComponent } from '@game-core/components/GaugeFillComponent';
-import { Scaler } from '@game-core/utils/Scaler';
+import { GaugeFillComponent } from '@engine/components/GaugeFillComponent';
+import { Scaler } from '@engine/utils/Scaler';
 
 export async function createResultGauge(game: Game, name: string, color: number, position: { x: number, y: number }): Promise<Entity> {
 	const gaugeEntity = new Entity(name);

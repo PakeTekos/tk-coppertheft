@@ -1,7 +1,7 @@
-import { Game } from '@game-core/core/Game';
+import { Game } from '@engine/core/Game';
 import { Assets } from 'pixi.js';
-import { Entity } from '@game-core/core/Entity';
-import { SpriteComponent } from '@game-core/components/SpriteComponent';
+import { Entity } from '@engine/core/Entity';
+import { SpriteComponent } from '@engine/components/SpriteComponent';
 import boxBg from '@coppertheft/assets/img/box_bg.png';
 
 export async function createBackground(game: Game) {

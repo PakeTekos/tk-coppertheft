@@ -1,13 +1,13 @@
-import { Game } from '@game-core/core/Game';
-import { Scene } from '@game-core/core/Scene';
+import { Game } from '@engine/core/Game';
+import { Scene } from '@engine/core/Scene';
 
 import { createBackground } from './Entities/Background';
 import { createVoltMeter } from './Entities/VoltMeter';
 import { createTargetZone } from './Entities/TargetZone';
 import { createNeedle } from './Entities/Needle';
 import { createResultGauge } from './Entities/ResultGauge';
-import { GaugeFeedbackComponent } from '@game-core/components/GaugeFeedbackComponent';
-import { Entity } from '@game-core/core/Entity';
+import { GaugeFeedbackComponent } from '@engine/components/GaugeFeedbackComponent';
+import { Entity } from '@engine/core/Entity';
 
 
 export class MainScene implements Scene {
