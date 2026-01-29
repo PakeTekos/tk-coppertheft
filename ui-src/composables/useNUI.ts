@@ -1,6 +1,8 @@
 import { ref } from 'vue'
+import { useGame } from './useGame'
 
 const isVisible = ref(false)
+const { main, destroy } = useGame()
 
 export const useNUI = () => {
 	const setVisible = (value: boolean) => {
@@ -8,10 +10,12 @@ export const useNUI = () => {
 	}
 
 	const open = (data: any) => {
-		setVisible(true)
+		setVisible(true);
+		main();
 	}
 	const close = () => {
-		setVisible(false)
+		setVisible(false);
+		destroy();
 	}
 
 	const handleMessage = (data: any) => {

@@ -1,10 +1,13 @@
 import { Scene } from "@engine/core/Scene"
 import { Game } from "@engine/core/Game"
+import { RenderSystem } from "@engine/systems/RenderSystem"
 
 import { createBackground } from "./Entities/Background"
 
 export class MainScene implements Scene {
 	async enter(game: Game): Promise<void> {
+		game.world.addSystem(new RenderSystem(game.app.stage));
+
 		createBackground(game);
 	}
 

@@ -5,7 +5,7 @@ import { useGame } from '@coppertheft/composables/useGame'
 
 const { handleMessage, isVisible } = useNUI()
 const ResourceName = getResourceName()
-const { main, destroy, canvasContainer } = useGame()
+const { canvasContainer } = useGame()
 
 const messageHandler = (event) => {
 	const data = event.data
@@ -13,14 +13,6 @@ const messageHandler = (event) => {
 		handleMessage(data)
 	}
 }
-
-watch(canvasContainer, (newVal) => {
-	if (newVal) {
-		main()
-	} else {
-		destroy()
-	}
-})
 
 onMounted(() => {
 	window.addEventListener('message', messageHandler)
@@ -32,7 +24,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-	<div v-if="isVisible" class="canvas-container" ref="canvasContainer"></div>
+	<div v-show="isVisible" class="canvas-container" ref="canvasContainer"></div>
 </template>
 
 <style scoped>
