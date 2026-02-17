@@ -1,6 +1,8 @@
 import { Scene } from "@engine/core/Scene"
 import { Game } from "@engine/core/Game"
 import { RenderSystem } from "@engine/systems/RenderSystem"
+import { PhysicsSystem } from "@engine/systems/PhysicsSystem"
+import { SpringSystem } from "@engine/systems/SpringSystem"
 
 import { createBackground } from "./Entities/Background"
 import { createVoltmeter } from "./Entities/Voltmeter"
@@ -8,6 +10,8 @@ import { createVoltmeter } from "./Entities/Voltmeter"
 export class MainScene implements Scene {
 	async enter(game: Game): Promise<void> {
 		game.world.addSystem(new RenderSystem(game.app.stage));
+		game.world.addSystem(new PhysicsSystem());
+		game.world.addSystem(new SpringSystem());
 
 		await createBackground(game);
 		await createVoltmeter(game);

@@ -5,19 +5,28 @@ import { MainScene } from '../game/MainScene/Scene';
 const canvasContainer = ref<HTMLElement | null>(null);
 let game: Game | null = null;
 let currentScene: MainScene | null = null;
+let isLoading = false;
 
 export const useGame = () => {
 	const main = async () => {
-		if (!canvasContainer.value) return;
+		if (!canvasContainer.value || isLoading) return;
+		isLoading = true;
+
+		// Cleanup existing just in case
+		if (game) {
+			game.cleanUp();
+			game = null;
+		}
 
 		game = new Game();
-		await game.init(canvasContainer.value, { resizeToFit: true });
-
 		try {
+			await game.init(canvasContainer.value, { resizeToFit: true });
 			currentScene = new MainScene();
 			await currentScene.enter(game);
 		} catch (e) {
 			console.error("Failed to initialize game assets:", e);
+		} finally {
+			isLoading = false;
 		}
 	}
 
@@ -26,6 +35,8 @@ export const useGame = () => {
 			game.cleanUp();
 			game = null;
 		}
+		currentScene = null;
+		isLoading = false;
 	}
 
 	return {
