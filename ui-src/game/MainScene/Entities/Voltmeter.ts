@@ -8,7 +8,6 @@ import voltmeter_bg from "../../../assets/img/voltmeter_bg.png";
 import needle_img from "../../../assets/img/needle.png";
 
 import { PhysicsComponent } from "@engine/components/PhysicsComponent";
-import { SpringComponent } from "@engine/components/SpringComponent";
 import { VoltmeterComponent } from "../Components/VoltmeterComponent";
 
 /**
@@ -36,14 +35,6 @@ export async function createVoltmeter(game: Game) {
     // 2. Voltmeter Needle
     const needleSprite = Sprite.from(needleTexture);
     needleSprite.anchor.set(0.5, 0.88); // Initial anchor at center
-
-    // // --- DEBUG: Point rouge sur l'ancre ---
-    // const debugDot = new Graphics()
-    //     .circle(0, 0, 5)
-    //     .fill(0xff0000);
-    // needleSprite.addChild(debugDot);
-    // // --------------------------------------
-
 
     const needleEntity = new Entity("VoltmeterNeedle");
     // Placed at the same coordinates as the background

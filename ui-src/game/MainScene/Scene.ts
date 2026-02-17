@@ -4,6 +4,7 @@ import { RenderSystem } from "@engine/systems/RenderSystem"
 import { PhysicsSystem } from "@engine/systems/PhysicsSystem"
 import { SpringSystem } from "@engine/systems/SpringSystem"
 import { InputSystem } from "@engine/systems/InputSystem"
+import { TextSystem } from "@engine/systems/TextSystem"
 import { VoltmeterSystem } from "./Systems/VoltmeterSystem"
 
 import { createBackground } from "./Entities/Background"
@@ -15,6 +16,7 @@ export class MainScene implements Scene {
 		game.world.addSystem(new PhysicsSystem());
 		game.world.addSystem(new SpringSystem());
 		game.world.addSystem(new InputSystem(game.app.canvas as HTMLCanvasElement));
+		game.world.addSystem(new TextSystem());
 		game.world.addSystem(new VoltmeterSystem());
 
 		await createBackground(game);
