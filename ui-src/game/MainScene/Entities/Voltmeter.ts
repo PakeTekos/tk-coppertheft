@@ -52,12 +52,8 @@ export async function createVoltmeter(game: Game) {
     needleEntity.addComponent(new GraphicsComponent(needleSprite));
     needleEntity.addComponent(new VoltmeterComponent());
 
-    // Physics and Spring for animation
-    // Resting position: -90 degrees (~ -1.57 radians)
-    const targetAngle = -Math.PI / 2;
-
-    needleEntity.addComponent(new PhysicsComponent(0, 0, 0, 0.4)); // Drastically higher friction (0.4)
-    needleEntity.addComponent(new SpringComponent(targetAngle, 0.002, 0.1)); // Extremely low stiffness (0.002) and high damping (0.4)
+    // Physics for animation
+    needleEntity.addComponent(new PhysicsComponent(0, 0, 0, 0.1));
 
     game.addEntity(needleEntity);
 }

@@ -6,6 +6,9 @@ import { VoltmeterComponent } from "../Components/VoltmeterComponent";
 
 export class VoltmeterSystem extends System {
     private upwardVelocity: number = 0.04;
+    private downwardGravity: number = 0.02;
+    private minRotation: number = -Math.PI / 2;
+    private maxRotation: number = Math.PI / 2;
 
     constructor() {
         super(100); // High priority
@@ -23,14 +26,21 @@ export class VoltmeterSystem extends System {
             const transform = entity.getComponent(TransformComponent)!;
 
             if (inputSystem.isKeyDown('Space')) {
-                // Constant upward push while holding
-                // Only apply if we are below the max angle (e.g., 90 degrees)
-                if (transform.rotation < Math.PI / 2) {
+                // Go Up
+                if (transform.rotation < this.maxRotation) {
                     physics.angularVelocity = this.upwardVelocity;
                 } else {
-                    // Cap at 90 degrees and stop upward momentum
-                    transform.rotation = Math.PI / 2;
-                    if (physics.angularVelocity > 0) physics.angularVelocity = 0;
+                    transform.rotation = this.maxRotation;
+                    physics.angularVelocity = 0;
+                }
+            } else {
+                // Go Down (Gravity)
+                if (transform.rotation > this.minRotation) {
+                    physics.angularVelocity = -this.downwardGravity;
+                } else {
+                    // Hard Stop at bottom
+                    transform.rotation = this.minRotation;
+                    physics.angularVelocity = 0;
                 }
             }
         }
