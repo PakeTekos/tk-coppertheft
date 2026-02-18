@@ -30,37 +30,49 @@ export class GameLogicSystem extends System {
     private gracePeriodTimer: number = 0;
     private readonly ROUND_START_GRACE_PERIOD: number = 1.0; // ~1 seconds at 60fps
 
+    public onFinish?: (success: boolean) => void;
+
     constructor() {
         super(100); // High priority
     }
 
     public update(delta: number): void {
-        if (this.state !== GameState.PLAYING || !this.world) return;
+        if (!this.world) return;
+        if (this.state !== GameState.PLAYING && this.state !== GameState.ROUND_WIN) return;
 
+        const isRoundWin = this.state === GameState.ROUND_WIN;
         const needleEntities = this.world.getEntitiesWith(VoltmeterComponent, TransformComponent);
         if (needleEntities.length === 0) return;
 
         const needleTransform = needleEntities[0].getComponent(TransformComponent)!;
 
-        if (this.isNeedleInTarget(needleTransform.rotation)) {
-            // Player is in target zone
-            this.holdTimer += delta;
+        const isInTarget = this.isNeedleInTarget(needleTransform.rotation);
+        const isGracePeriod = this.gracePeriodTimer > 0;
 
-            // Forgiving: Decrease danger slightly when in zone
-            this.dangerLevel = Math.max(0, this.dangerLevel - delta * 0.5);
+        // Danger decays if: in target, in grace period, OR during round transition (ROUND_WIN)
+        if (isInTarget || isGracePeriod || isRoundWin) {
+            // Player is valid (in zone, recovering during grace period, or between rounds)
 
-            if (this.holdTimer >= this.TARGET_HOLD_TIME) {
-                this.completeCurrentRound();
+            // Decrease danger: faster during grace period or round transition
+            const decayRate = (isGracePeriod || isRoundWin) ? 1.5 : 0.5;
+            this.dangerLevel = Math.max(0, this.dangerLevel - delta * decayRate);
+
+            // Needle/Hold logic only during active play
+            if (this.state === GameState.PLAYING) {
+                if (isInTarget) {
+                    this.holdTimer += delta;
+                    if (this.holdTimer >= this.TARGET_HOLD_TIME) {
+                        this.completeCurrentRound();
+                    }
+                }
+
+                if (isGracePeriod) {
+                    this.gracePeriodTimer -= delta;
+                }
             }
         } else {
-            // Player is OUT of target zone
-
-            // Only increase danger if grace period has expired
-            if (this.gracePeriodTimer > 0) {
-                this.gracePeriodTimer -= delta;
-            } else {
-                this.dangerLevel += delta;
-            }
+            // Failure state: Outside zone AND grace period expired (strict PLAYING state check implicit)
+            this.dangerLevel += delta;
 
             // Decay the hold timer if out of zone
             this.holdTimer = Math.max(0, this.holdTimer - delta * 0.5);
@@ -164,6 +176,15 @@ export class GameLogicSystem extends System {
     public setState(state: GameState): void {
         console.log(`[GameLogicSystem] State changed to: ${state}`);
         this.state = state;
+
+        if (state === GameState.GAME_WIN || state === GameState.GAME_OVER) {
+            if (this.onFinish) {
+                const isWin = state === GameState.GAME_WIN;
+                setTimeout(() => {
+                    this.onFinish!(isWin);
+                }, 2000); // Give time for feedback
+            }
+        }
     }
 
     public getCurrentRound(): number {
@@ -172,6 +193,14 @@ export class GameLogicSystem extends System {
 
     public getCurrentTarget(): string | null {
         return this.currentTarget;
+    }
+
+    public getDangerLevel(): number {
+        return this.dangerLevel;
+    }
+
+    public getMaxDanger(): number {
+        return this.MAX_DANGER;
     }
 }
 

@@ -8,10 +8,12 @@ import { TextSystem } from "@engine/systems/TextSystem"
 import { VoltmeterSystem } from "./Systems/VoltmeterSystem"
 import { GameLogicSystem } from "./Systems/GameLogicSystem"
 // import { VoltmeterDebugSystem } from "./Systems/VoltmeterDebugSystem"
+import { FeedbackSystem } from "./Systems/FeedbackSystem"
 
 import { createBackground } from "./Entities/Background"
 import { createVoltmeter } from "./Entities/Voltmeter"
 import { createDiodes } from "./Entities/Diodes"
+import { post } from "../../utils/fivem"
 
 export class MainScene implements Scene {
 	private startTimeout: any = null;
@@ -25,6 +27,7 @@ export class MainScene implements Scene {
 		game.world.addSystem(new VoltmeterSystem());
 		game.world.addSystem(new GameLogicSystem());
 		// game.world.addSystem(new VoltmeterDebugSystem(game.app.stage));
+		game.world.addSystem(new FeedbackSystem(game.app.canvas as HTMLCanvasElement, game.app.stage));
 
 		await createBackground(game);
 		await createVoltmeter(game);
@@ -33,6 +36,10 @@ export class MainScene implements Scene {
 		// Start the game logic after a short delay to ensure entities are indexed
 		const gameLogic = game.world.getSystem(GameLogicSystem);
 		if (gameLogic) {
+			gameLogic.onFinish = (success: boolean) => {
+				post('close', { success });
+			};
+
 			this.startTimeout = setTimeout(() => {
 				gameLogic.startGame();
 			}, 100);

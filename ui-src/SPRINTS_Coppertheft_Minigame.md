@@ -58,7 +58,7 @@ Ce document détaille le plan de développement technique pour finaliser le mini
 
 ---
 
-## 🏃 Sprint 3: Feedback, UI & Polish
+## 🏃 Sprint 3: ✅ Feedback, UI & Polish
 **Objectif :** Rendre le jeu compréhensible et satisfaisant (Juice).
 
 ### [Issue 301] Feedback Visuel "Danger" (Red Screen)
@@ -68,22 +68,8 @@ Ce document détaille le plan de développement technique pour finaliser le mini
   - Lier `alpha` à `dangerLevel` (ex: 50% danger = 0.5 alpha).
   - Faire clignoter si critique (>80%).
 
-### [Issue 302] Feedback de Validation (Succès)
-- **Description** : Montrer clairement qu'une étape est validée.
-- **Tâches** :
-  - Quand une manche est gagnée : faire clignoter la diode en vert (ou autre effet) avant de passer à la suivante.
-  - Jouer un son (si système audio dispo).
-  - Petit "bump" ou effet sur l'aiguille.
-
-### [Issue 303] Conditions de Fin (Win/Lose)
+### [Issue 302] ✅ Conditions de Fin (Win/Lose)
 - **Description** : Gérer la fin de partie.
 - **Tâches** :
   - **Lose** : Tout arrêter, afficher "ECHEC", envoyer callback au client (LUA).
   - **Win** : Quand 5 manches finies, afficher "SUCCES", envoyer callback au client (LUA).
-
-### [Issue 304] Calibration & Tuning
-- **Description** : Ajuster les constantes pour le fun.
-- **Tâches** :
-  - Tester la gravité `downwardGravity` et la force `upwardVelocity`.
-  - Ajuster la tolérance des angles (trop dur ? trop facile ?).
-  - Ajuster la vitesse de montée du `dangerLevel`.
