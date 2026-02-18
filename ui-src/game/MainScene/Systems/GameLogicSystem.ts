@@ -1,5 +1,8 @@
 import { System } from "@engine/core/System";
 import { DiodeSystem } from "./DiodeSystem";
+import { TransformComponent } from "@engine/components/TransformComponent";
+import { VoltmeterComponent } from "../Components/VoltmeterComponent";
+import { VOLTAGE_ANGLES, TOLERANCE } from "../VoltmeterConfig";
 
 export enum GameState {
     IDLE = 'IDLE',
@@ -18,13 +21,71 @@ export class GameLogicSystem extends System {
     private completedTargets: string[] = [];
     private currentTarget: string | null = null;
 
+    private holdTimer: number = 0;
+    private readonly TARGET_HOLD_TIME: number = 120; // ~2 seconds at 60fps
+
+    private dangerLevel: number = 0;
+    private readonly MAX_DANGER: number = 300; // ~5 seconds of failure at 60fps
+
+    private gracePeriodTimer: number = 0;
+    private readonly ROUND_START_GRACE_PERIOD: number = 1.0; // ~1 seconds at 60fps
+
     constructor() {
         super(100); // High priority
     }
 
     public update(delta: number): void {
-        // Core game loop logic will be added in Issue 202
+        if (this.state !== GameState.PLAYING || !this.world) return;
+
+        const needleEntities = this.world.getEntitiesWith(VoltmeterComponent, TransformComponent);
+        if (needleEntities.length === 0) return;
+
+        const needleTransform = needleEntities[0].getComponent(TransformComponent)!;
+
+        if (this.isNeedleInTarget(needleTransform.rotation)) {
+            // Player is in target zone
+            this.holdTimer += delta;
+
+            // Forgiving: Decrease danger slightly when in zone
+            this.dangerLevel = Math.max(0, this.dangerLevel - delta * 0.5);
+
+            if (this.holdTimer >= this.TARGET_HOLD_TIME) {
+                this.completeCurrentRound();
+            }
+        } else {
+            // Player is OUT of target zone
+
+            // Only increase danger if grace period has expired
+            if (this.gracePeriodTimer > 0) {
+                this.gracePeriodTimer -= delta;
+            } else {
+                this.dangerLevel += delta;
+            }
+
+            // Decay the hold timer if out of zone
+            this.holdTimer = Math.max(0, this.holdTimer - delta * 0.5);
+
+            if (this.dangerLevel >= this.MAX_DANGER) {
+                console.log("[GameLogicSystem] Danger limit reached! Game Over.");
+                this.setState(GameState.GAME_OVER);
+            }
+        }
     }
+
+
+
+    /**
+     * Checks if the needle's current rotation is within the target zone for a given value.
+     */
+    public isNeedleInTarget(rotation: number): boolean {
+        if (!this.currentTarget) return false;
+
+        const targetAngle = VOLTAGE_ANGLES[this.currentTarget];
+        if (targetAngle === undefined) return false;
+
+        return Math.abs(rotation - targetAngle) <= TOLERANCE;
+    }
+
 
     /**
      * Resets all variables and starts a fresh game.
@@ -33,6 +94,8 @@ export class GameLogicSystem extends System {
         this.currentRound = 0;
         this.completedTargets = [];
         this.currentTarget = null;
+        this.holdTimer = 0;
+        this.dangerLevel = 0;
 
         // Ensure all diodes are off initially
         const diodeSystem = this.world?.getSystem(DiodeSystem);
@@ -58,6 +121,8 @@ export class GameLogicSystem extends System {
         const randomIndex = Math.floor(Math.random() * remaining.length);
         this.currentTarget = remaining[randomIndex];
         this.currentRound++;
+        this.holdTimer = 0;
+        this.gracePeriodTimer = this.ROUND_START_GRACE_PERIOD;
 
         console.log(`[GameLogicSystem] Starting Round ${this.currentRound}. Target: ${this.currentTarget}`);
 
@@ -85,7 +150,10 @@ export class GameLogicSystem extends System {
             this.setState(GameState.GAME_WIN);
         } else {
             this.setState(GameState.ROUND_WIN);
-            // In Issue 103 we might add a delay before starting next round
+            // Delay before starting next round
+            setTimeout(() => {
+                this.startNewRound();
+            }, 1500);
         }
     }
 

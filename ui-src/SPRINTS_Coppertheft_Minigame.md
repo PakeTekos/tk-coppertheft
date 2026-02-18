@@ -5,14 +5,14 @@ Ce document détaille le plan de développement technique pour finaliser le mini
 ## 🏃 Sprint 1: Core Logic & Game Loop
 **Objectif :** Avoir une boucle de jeu fonctionnelle (Start -> Play -> End) sans forcément de win/lose condition complexe, mais avec la structure en place.
 
-### [Issue 101] Création du GameLogicSystem
+### [Issue 101] ✅ Création du GameLogicSystem
 - **Description** : Mettre en place la classe `GameLogicSystem` qui orchestre la partie.
 - **Tâches** :
   - Créer `Systems/GameLogicSystem.ts`.
   - Définir les états du jeu : `IDLE`, `PLAYING`, `ROUND_WIN`, `GAME_OVER`, `GAME_WIN`.
   - Initialiser ce système dans `MainScene`.
 
-### [Issue 102] Gestion des Manches (Rounds)
+### [Issue 102] ✅ Gestion des Manches (Rounds)
 - **Description** : Implémenter la logique de changement de manche.
 - **Tâches** :
   - Ajouter un compteur de manches (0/5).
@@ -20,7 +20,7 @@ Ce document détaille le plan de développement technique pour finaliser le mini
   - Sélectionner aléatoirement une diode cible (parmi les 6) qui ne soit pas déjà validée (ou réinitialiser si besoin).
   - Appeler `DiodeSystem` pour allumer la diode cible.
 
-### [Issue 103] Initialisation et Reset
+### [Issue 103] ✅ Initialisation et Reset
 - **Description** : Pouvoir lancer et relancer le jeu proprement.
 - **Tâches** :
   - Méthode `startGame()` qui reset les var (score, danger, timer) et lance la manche 1.
@@ -31,14 +31,14 @@ Ce document détaille le plan de développement technique pour finaliser le mini
 ## 🏃 Sprint 2: Mechanics & Detection
 **Objectif :** Le cœur du gameplay : détecter si le joueur est dans la bonne zone et gérer la progression.
 
-### [Issue 201] Mapping Angle / Valeur
+### [Issue 201] ✅ Mapping Angle / Valeur
 - **Description** : Associer chaque diode (valeur 0-500) à un angle précis de l'aiguille.
 - **Tâches** :
   - Définir une const/map `VOLTAGE_ANGLES` : `{ "0": -1.5, "100": -0.9, ... }` (valeurs en radians à calibrer).
   - Définir une tolérance (ex: `±0.15` radians).
   - Créer une fonction utilitaire `isNeedleInTarget(currentAngle, targetValue)` qui retourne true/false.
 
-### [Issue 202] Système de Progression (Hold Timer)
+### [Issue 202] ✅ Système de Progression (Hold Timer)
 - **Description** : Le joueur doit *maintenir* la position pour valider.
 - **Tâches** :
   - Ajouter `holdTimer` dans `GameLogicSystem`.
@@ -47,7 +47,7 @@ Ce document détaille le plan de développement technique pour finaliser le mini
     - Si `holdTimer > TARGET_TIME` (ex: 2s) : Déclencher `WinRound()`.
     - Si `isNeedleInTarget` EST FAUX : (Optionnel) Décrémenter doucement ou pauser le timer.
 
-### [Issue 203] Gestion de l'Échec (Danger)
+### [Issue 203] ✅ Gestion de l'Échec (Danger)
 - **Description** : Punir le joueur s'il est hors zone *pendant* une manche active.
 - **Tâches** :
   - Ajouter `dangerLevel` (0 à 100).

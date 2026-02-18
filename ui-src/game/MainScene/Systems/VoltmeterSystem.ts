@@ -6,8 +6,8 @@ import { VoltmeterComponent } from "../Components/VoltmeterComponent";
 import { GameLogicSystem, GameState } from "./GameLogicSystem";
 
 export class VoltmeterSystem extends System {
-    private upwardVelocity: number = 0.04;
-    private downwardGravity: number = 0.02;
+    private upwardVelocity: number = 0.05;
+    private downwardGravity: number = 0.05;
     private minRotation: number = -Math.PI / 2;
     private maxRotation: number = Math.PI / 2;
 
@@ -22,10 +22,9 @@ export class VoltmeterSystem extends System {
         const gameLogic = this.world.getSystem(GameLogicSystem);
         if (!inputSystem || !gameLogic) return;
 
-        // Only allow movement if game is playing
-        if (gameLogic.getState() !== GameState.PLAYING) {
-            // Optional: You might want to let gravity apply even when not playing 
-            // but for now we'll just freeze it or let it settle.
+        // Always run for all states except IDLE to ensure gravity and clamping
+        const state = gameLogic.getState();
+        if (state === GameState.IDLE) {
             return;
         }
 
@@ -34,7 +33,8 @@ export class VoltmeterSystem extends System {
             const physics = entity.getComponent(PhysicsComponent)!;
             const transform = entity.getComponent(TransformComponent)!;
 
-            if (inputSystem.isKeyDown('Space')) {
+            const canControl = state === GameState.PLAYING || state === GameState.ROUND_WIN;
+            if (canControl && inputSystem.isKeyDown('Space')) {
                 // Go Up
                 if (transform.rotation < this.maxRotation) {
                     physics.angularVelocity = this.upwardVelocity;

@@ -14,11 +14,11 @@ export async function createDiodes(game: Game) {
     const diodeOnTex = await Assets.load(diode_on_img);
 
     // Register Diode System
-    game.addSystem(new DiodeSystem(diodeOnTex, diodeOffTex));
+    game.world.addSystem(new DiodeSystem(diodeOnTex, diodeOffTex));
 
     const values = ["500", "400", "300", "200", "100", "0"];
     const centerY = 1080 / 2;
-    const startY = centerY - 200;
+    const startY = centerY - 210;
     const gap = 100;
 
     values.forEach((val, index) => {
