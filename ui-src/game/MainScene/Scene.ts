@@ -9,6 +9,7 @@ import { VoltmeterSystem } from "./Systems/VoltmeterSystem"
 
 import { createBackground } from "./Entities/Background"
 import { createVoltmeter } from "./Entities/Voltmeter"
+import { createDiodes } from "./Entities/Diodes"
 
 export class MainScene implements Scene {
 	async enter(game: Game): Promise<void> {
@@ -21,6 +22,7 @@ export class MainScene implements Scene {
 
 		await createBackground(game);
 		await createVoltmeter(game);
+		await createDiodes(game);
 	}
 
 	exit(game: Game): void {
