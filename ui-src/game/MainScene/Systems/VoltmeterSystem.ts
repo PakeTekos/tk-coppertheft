@@ -3,6 +3,7 @@ import { InputSystem } from "@engine/systems/InputSystem";
 import { PhysicsComponent } from "@engine/components/PhysicsComponent";
 import { TransformComponent } from "@engine/components/TransformComponent";
 import { VoltmeterComponent } from "../Components/VoltmeterComponent";
+import { GameLogicSystem, GameState } from "./GameLogicSystem";
 
 export class VoltmeterSystem extends System {
     private upwardVelocity: number = 0.04;
@@ -18,7 +19,15 @@ export class VoltmeterSystem extends System {
         if (!this.world) return;
 
         const inputSystem = this.world.getSystem(InputSystem);
-        if (!inputSystem) return;
+        const gameLogic = this.world.getSystem(GameLogicSystem);
+        if (!inputSystem || !gameLogic) return;
+
+        // Only allow movement if game is playing
+        if (gameLogic.getState() !== GameState.PLAYING) {
+            // Optional: You might want to let gravity apply even when not playing 
+            // but for now we'll just freeze it or let it settle.
+            return;
+        }
 
         const entities = this.world.getEntitiesWith(VoltmeterComponent, PhysicsComponent, TransformComponent);
         for (const entity of entities) {

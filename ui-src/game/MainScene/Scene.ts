@@ -6,6 +6,7 @@ import { SpringSystem } from "@engine/systems/SpringSystem"
 import { InputSystem } from "@engine/systems/InputSystem"
 import { TextSystem } from "@engine/systems/TextSystem"
 import { VoltmeterSystem } from "./Systems/VoltmeterSystem"
+import { GameLogicSystem } from "./Systems/GameLogicSystem"
 
 import { createBackground } from "./Entities/Background"
 import { createVoltmeter } from "./Entities/Voltmeter"
@@ -19,10 +20,17 @@ export class MainScene implements Scene {
 		game.world.addSystem(new InputSystem(game.app.canvas as HTMLCanvasElement));
 		game.world.addSystem(new TextSystem());
 		game.world.addSystem(new VoltmeterSystem());
+		game.world.addSystem(new GameLogicSystem());
 
 		await createBackground(game);
 		await createVoltmeter(game);
 		await createDiodes(game);
+
+		// Start the game logic
+		const gameLogic = game.world.getSystem(GameLogicSystem);
+		if (gameLogic) {
+			gameLogic.startGame();
+		}
 	}
 
 	exit(game: Game): void {
