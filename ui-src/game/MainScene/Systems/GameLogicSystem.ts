@@ -101,7 +101,6 @@ export class GameLogicSystem extends System {
             this.holdTimer = Math.max(0, this.holdTimer - delta * 0.5);
 
             if (this.dangerLevel >= this.MAX_DANGER) {
-                console.log("[GameLogicSystem] Danger limit reached! Game Over.");
                 this.setState(GameState.GAME_OVER);
             }
         }
@@ -176,8 +175,6 @@ export class GameLogicSystem extends System {
         this.holdTimer = 0;
         this.gracePeriodTimer = this.ROUND_START_GRACE_PERIOD;
 
-        console.log(`[GameLogicSystem] Starting Round ${this.currentRound}. Target: ${this.currentTarget}`);
-
         // Turn on the target diode
         const diodeSystem = this.world?.getSystem(DiodeSystem);
         if (diodeSystem && this.currentTarget) {
@@ -217,7 +214,6 @@ export class GameLogicSystem extends System {
     }
 
     public setState(state: GameState): void {
-        console.log(`[GameLogicSystem] State changed to: ${state}`);
         this.state = state;
 
         if (state === GameState.GAME_OVER) {

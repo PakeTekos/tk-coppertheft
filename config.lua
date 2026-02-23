@@ -20,7 +20,7 @@ Config = {
 
 	CopperDropRate = { item = "copper", min = 1, max = 3 },
 
-	AlertChance = 25, -- 25% chance to alert police
+	AlertChance = 5, -- 5% chance to alert police
 
 	HarvestItem = "wire_cutter"
 }

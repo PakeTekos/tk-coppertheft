@@ -25,7 +25,7 @@ CreateThread(function()
 				type = "client",
 				event = "tk-coppertheft:client:stealCopper",
 				icon = "fas fa-bolt",
-				label = "Steal Copper",
+				label = "Voler du cuivre",
 				item = Config.HarvestItem,
 				canInteract = canSteal,
 			},
@@ -91,7 +91,24 @@ RegisterNetEvent('tk-coppertheft:client:stealCopper', function(data)
                     lastSteal = GetGameTimer()
                 end
             end)
+        else
+            if data and DoesEntityExist(data.entity) then
+                local coords = GetEntityCoords(data.entity)
+                TriggerServerEvent('police:triggerDispatch', coords, 'theft')
+            end
         end
         cb('ok')
     end)
+end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource == GetCurrentResourceName() then
+        SetNuiFocus(false, false)
+        SendNUIMessage({
+            app = 'tk-coppertheft',
+            action = "close"
+        })
+        ClearPedTasks(PlayerPedId())
+        exports['qb-target']:RemoveTargetModel(Config.CopperProps)
+    end
 end)
