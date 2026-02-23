@@ -3,6 +3,17 @@ import { DiodeSystem } from "./DiodeSystem";
 import { TransformComponent } from "@engine/components/TransformComponent";
 import { VoltmeterComponent } from "../Components/VoltmeterComponent";
 import { VOLTAGE_ANGLES, TOLERANCE } from "../VoltmeterConfig";
+import { AudioComponent } from "@engine/components/AudioComponent";
+import { ShakeComponent } from "@engine/components/ShakeComponent";
+import { Entity } from "@engine/core/Entity";
+
+import soundSwitchOn from "../../../assets/sound/switch_on.mp3";
+import soundSwitchOff from "../../../assets/sound/switch_off.mp3";
+import soundPowerDown from "../../../assets/sound/power down.mp3";
+import soundOpenDoor from "../../../assets/sound/open_door.mp3";
+import soundWireCut from "../../../assets/sound/wire_cut.mp3";
+import soundAmbiance from "../../../assets/sound/ambiance.mp3";
+import soundElectricShock from "../../../assets/sound/electric_shock.mp3";
 
 export enum GameState {
     IDLE = 'IDLE',
@@ -31,6 +42,18 @@ export class GameLogicSystem extends System {
     private readonly ROUND_START_GRACE_PERIOD: number = 1.0; // ~1 seconds at 60fps
 
     public onFinish?: (success: boolean) => void;
+
+    private readonly SOUNDS = {
+        SWITCH_ON: soundSwitchOn,
+        SWITCH_OFF: soundSwitchOff,
+        POWER_DOWN: soundPowerDown,
+        OPEN_DOOR: soundOpenDoor,
+        WIRE_CUT: soundWireCut,
+        AMBIANCE: soundAmbiance,
+        ELECTRIC_SHOCK: soundElectricShock
+    };
+
+    private soundEntities: Map<string, Entity> = new Map();
 
     constructor() {
         super(100); // High priority
@@ -82,6 +105,22 @@ export class GameLogicSystem extends System {
                 this.setState(GameState.GAME_OVER);
             }
         }
+
+        // Update Shake Intensity
+        this.updateShakeIntensity();
+    }
+
+    private updateShakeIntensity(): void {
+        const shakes = this.world?.getEntitiesWith(ShakeComponent);
+        if (!shakes) return;
+
+        const dangerRatio = this.dangerLevel / this.MAX_DANGER;
+        const intensity = dangerRatio > 0.2 ? (dangerRatio - 0.2) * 12.5 : 0;
+
+        for (const entity of shakes) {
+            const shake = entity.getComponent(ShakeComponent)!;
+            shake.intensity = intensity;
+        }
     }
 
 
@@ -115,6 +154,7 @@ export class GameLogicSystem extends System {
             this.availableTargets.forEach(val => diodeSystem.setDiode(val, 0, false));
         }
 
+        this.playSound(this.SOUNDS.AMBIANCE, 0.4, true); // Lower volume for background buzzing
         this.startNewRound();
     }
 
@@ -142,6 +182,7 @@ export class GameLogicSystem extends System {
         const diodeSystem = this.world?.getSystem(DiodeSystem);
         if (diodeSystem && this.currentTarget) {
             diodeSystem.setDiode(this.currentTarget, 0, true);
+            this.playSound(this.SOUNDS.SWITCH_ON);
         }
 
         this.setState(GameState.PLAYING);
@@ -155,6 +196,8 @@ export class GameLogicSystem extends System {
             const diodeSystem = this.world?.getSystem(DiodeSystem);
             if (diodeSystem) {
                 diodeSystem.setDiode(this.currentTarget, 0, false);
+                this.playSound(this.SOUNDS.SWITCH_OFF);
+                this.playSound(this.SOUNDS.POWER_DOWN);
             }
         }
 
@@ -177,13 +220,56 @@ export class GameLogicSystem extends System {
         console.log(`[GameLogicSystem] State changed to: ${state}`);
         this.state = state;
 
+        if (state === GameState.GAME_OVER) {
+            this.playSound(this.SOUNDS.ELECTRIC_SHOCK);
+            this.stopSound(this.SOUNDS.AMBIANCE);
+        }
+
+        if (state === GameState.GAME_WIN) {
+            this.playSound(this.SOUNDS.OPEN_DOOR);
+            this.stopSound(this.SOUNDS.AMBIANCE);
+            setTimeout(() => {
+                this.playSound(this.SOUNDS.WIRE_CUT);
+            }, 1000); // Play wire cut after door creak
+        }
+
         if (state === GameState.GAME_WIN || state === GameState.GAME_OVER) {
             if (this.onFinish) {
                 const isWin = state === GameState.GAME_WIN;
+                const delay = isWin ? 3500 : 2500; // Longer delay for win to fit two sounds
                 setTimeout(() => {
                     this.onFinish!(isWin);
-                }, 2000); // Give time for feedback
+                }, delay);
             }
+        }
+    }
+
+    private stopSound(url: string): void {
+        const entity = this.soundEntities.get(url);
+        if (entity) {
+            const audio = entity.getComponent(AudioComponent);
+            if (audio) {
+                audio.stop();
+            }
+        }
+    }
+
+    private playSound(url: string, volume: number = 1.0, loop: boolean = false): void {
+        if (!this.world) return;
+
+        let entity = this.soundEntities.get(url);
+        if (!entity) {
+            entity = new Entity(`Sound_${url}`);
+            entity.addComponent(new AudioComponent(url, { volume, loop }));
+            this.world.addEntity(entity);
+            this.soundEntities.set(url, entity);
+        }
+
+        const audio = entity.getComponent(AudioComponent);
+        if (audio) {
+            audio.volume = volume;
+            audio.loop = loop;
+            audio.play();
         }
     }
 

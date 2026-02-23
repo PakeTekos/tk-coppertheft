@@ -7,8 +7,9 @@ import { InputSystem } from "@engine/systems/InputSystem"
 import { TextSystem } from "@engine/systems/TextSystem"
 import { VoltmeterSystem } from "./Systems/VoltmeterSystem"
 import { GameLogicSystem } from "./Systems/GameLogicSystem"
-// import { VoltmeterDebugSystem } from "./Systems/VoltmeterDebugSystem"
 import { FeedbackSystem } from "./Systems/FeedbackSystem"
+import { AudioSystem } from "@engine/systems/AudioSystem"
+import { ShakeSystem } from "@engine/systems/ShakeSystem"
 
 import { createBackground } from "./Entities/Background"
 import { createVoltmeter } from "./Entities/Voltmeter"
@@ -26,8 +27,9 @@ export class MainScene implements Scene {
 		game.world.addSystem(new TextSystem());
 		game.world.addSystem(new VoltmeterSystem());
 		game.world.addSystem(new GameLogicSystem());
-		// game.world.addSystem(new VoltmeterDebugSystem(game.app.stage));
 		game.world.addSystem(new FeedbackSystem(game.app.canvas as HTMLCanvasElement, game.app.stage));
+		game.world.addSystem(new AudioSystem());
+		game.world.addSystem(new ShakeSystem());
 
 		await createBackground(game);
 		await createVoltmeter(game);

@@ -9,6 +9,7 @@ import needle_img from "../../../assets/img/needle.png";
 
 import { PhysicsComponent } from "@engine/components/PhysicsComponent";
 import { VoltmeterComponent } from "../Components/VoltmeterComponent";
+import { ShakeComponent } from "@engine/components/ShakeComponent";
 
 /**
  * Creates the Voltmeter UI (Background + Needle) centered on screen.
@@ -29,6 +30,7 @@ export async function createVoltmeter(game: Game) {
     // Scale set to 0.5
     bgEntity.addComponent(new TransformComponent(centerX, centerY, 0, 0.5, 0.5));
     bgEntity.addComponent(new GraphicsComponent(bgSprite));
+    bgEntity.addComponent(new ShakeComponent(0, "voltmeter"));
 
     game.addEntity(bgEntity);
 
@@ -45,6 +47,7 @@ export async function createVoltmeter(game: Game) {
 
     // Physics for animation
     needleEntity.addComponent(new PhysicsComponent(0, 0, 0, 0.1));
+    needleEntity.addComponent(new ShakeComponent(0, "voltmeter"));
 
     game.addEntity(needleEntity);
 }
