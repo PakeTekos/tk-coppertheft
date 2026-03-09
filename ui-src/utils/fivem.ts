@@ -11,9 +11,9 @@ export const getResourceName = (): string => {
 }
 
 export const post = async (event: string, data: any) => {
+	// In dev mode (browser), log the NUI callback instead of sending it to FiveM
 	if (getResourceName() === 'web') {
-		console.log(`https://${getResourceName()}/${event}`)
-		console.log(data)
+		console.log(`[dev] NUI post → ${event}`, data)
 		return
 	}
 	const response = await fetch(`https://${getResourceName()}/${event}`, {
